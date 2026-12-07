@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Lovci lingvistických disciplín</title>
+<style>
+:root{
+  --bg:#140807;--panel:#2b130e;--panel2:#421d14;--gold:#ffd36a;--gold2:#ffb02e;--text:#fff7df;--muted:#e8cfaa;
+  --ok:#78f0a0;--bad:#ff5252;--train:#70e0ff;--challenge:#b9ff83;--test:#ff9a9a;--mini:#d4a3ff;
+}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at top,#542014 0,#160806 45%,#050101 100%);color:var(--text);touch-action:manipulation;overscroll-behavior:none}
+body.mode-training{background:radial-gradient(circle at top,#10364a 0,#160806 52%,#030101 100%)}
+body.mode-mini{background:radial-gradient(circle at top,#35205b 0,#160806 52%,#030101 100%)}
+body.mode-challenge{background:radial-gradient(circle at top,#233f16 0,#160806 52%,#030101 100%)}
+body.mode-test{background:radial-gradient(circle at top,#5a1717 0,#160806 52%,#030101 100%)}
+.wrap{max-width:980px;margin:0 auto;padding:14px;min-height:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:linear-gradient(180deg,rgba(61,27,18,.96),rgba(28,10,7,.96));border:1px solid rgba(255,211,106,.36);border-radius:22px;box-shadow:0 14px 36px rgba(0,0,0,.45);padding:16px}
+.card.training{border-color:rgba(112,224,255,.8);box-shadow:0 0 0 2px rgba(112,224,255,.14),0 14px 36px rgba(0,0,0,.45)}
+.card.mini{border-color:rgba(212,163,255,.86);box-shadow:0 0 0 2px rgba(212,163,255,.16),0 14px 36px rgba(0,0,0,.45)}
+.card.challenge{border-color:rgba(185,255,131,.86);box-shadow:0 0 0 2px rgba(185,255,131,.16),0 14px 36px rgba(0,0,0,.45)}
+.card.test{border-color:rgba(255,154,154,.9);box-shadow:0 0 0 2px rgba(255,154,154,.16),0 14px 36px rgba(0,0,0,.45)}
+.title{text-align:center;font-size:clamp(30px,6vw,62px);font-weight:1000;color:var(--gold);letter-spacing:.03em;text-shadow:0 2px 0 #5d260a,0 0 24px rgba(255,176,46,.36);margin:10px 0}
+.subtitle{text-align:center;color:var(--muted);font-size:clamp(15px,2.4vw,20px);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.sectionList{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.trainCard{display:grid;grid-template-columns:1.2fr .8fr;gap:8px;align-items:stretch;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:10px}
+.btn{appearance:none;border:0;border-radius:16px;padding:14px 16px;background:linear-gradient(180deg,#ffd36a,#b96617);color:#2b1206;font-weight:1000;font-size:17px;cursor:pointer;box-shadow:0 8px 0 #612507,0 10px 20px rgba(0,0,0,.35);user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:active{transform:translateY(4px);box-shadow:0 4px 0 #612507}.btn.secondary{background:linear-gradient(180deg,#f0d6a6,#9a6b2f);box-shadow:0 8px 0 #4c3215}.btn.trainingBtn{background:linear-gradient(180deg,#8cecff,#15738a);box-shadow:0 8px 0 #073646;color:#06212a}.btn.miniBtn{background:linear-gradient(180deg,#e2bbff,#7c38bd);box-shadow:0 8px 0 #37165d;color:#1c082e}.btn.challengeBtn{background:linear-gradient(180deg,#d0ff9e,#4d9a26);box-shadow:0 8px 0 #1d4a10;color:#082000}.btn.testBtn{background:linear-gradient(180deg,#ffb1a9,#c82e2e);box-shadow:0 8px 0 #661111;color:#fff}.btn.ghost{background:rgba(255,211,106,.12);color:var(--gold);border:1px solid rgba(255,211,106,.35);box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}.topbar{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-weight:1000;color:var(--gold);font-size:clamp(14px,2.5vw,20px)}.topbar>div:nth-child(2){font-size:clamp(20px,4.8vw,34px);color:#fff}.badge{display:inline-block;border-radius:999px;padding:5px 12px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18)}
+.modeLine{text-align:center;color:var(--muted);font-weight:900}.promptType{text-align:center;font-weight:1000;font-size:clamp(16px,3vw,25px);margin:6px 0;color:var(--train)}.challenge .promptType{color:var(--challenge)}.test .promptType{color:var(--test)}.mini .promptType{color:var(--mini)}
+.clueBox{border:2px solid rgba(255,211,106,.55);border-radius:18px;padding:12px;background:rgba(0,0,0,.25);font-size:clamp(17px,3.8vw,29px);font-weight:1000;text-align:center;line-height:1.22}.clues{display:flex;flex-direction:column;gap:8px}.clue{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.07)}
+.answerRow{display:flex;gap:10px;margin-top:12px}.input{flex:1;border:2px solid rgba(255,211,106,.45);border-radius:16px;padding:15px;font-size:22px;background:#fff8e8;color:#1a0804;font-weight:900;min-width:0}.feedback{text-align:center;font-size:clamp(18px,3.9vw,30px);font-weight:1000;min-height:46px;margin:6px}.ok{color:var(--ok)}.bad{color:var(--bad);text-shadow:0 0 16px rgba(255,0,0,.55)}.small{font-size:14px;color:var(--muted)}
+.correctAnswer{
+  display:inline-block;
+  margin-top:6px;
+  padding:8px 12px;
+  border-radius:14px;
+  background:rgba(255,211,106,.16);
+  border:1px solid rgba(255,211,106,.45);
+  color:#fff7df;
+  font-size:clamp(22px,5vw,40px);
+  font-weight:1000;
+  line-height:1.15;
+}
+.nameBox{display:flex;flex-direction:column;gap:10px;max-width:520px;margin:0 auto}.result{font-size:22px;line-height:1.5;text-align:center}.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}.piece{position:absolute;width:10px;height:16px;background:var(--gold);animation:fall 1.8s linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+.cheat{border-color:#ff2f2f;background:linear-gradient(180deg,rgba(92,8,8,.98),rgba(23,0,0,.98))}.cheat .title{color:#ffdddd;text-shadow:0 0 20px #ff0000}
+@media(max-width:700px){.wrap{padding:8px;gap:8px}.card{padding:12px;border-radius:16px}.grid,.sectionList{grid-template-columns:1fr}.trainCard{grid-template-columns:1fr}.answerRow{flex-direction:column}.btn{font-size:16px;padding:13px}.input{font-size:20px}.topbar{grid-template-columns:1fr;text-align:center}.topbar>div:nth-child(2){order:-1}.row .btn{flex:1 1 140px}.clueBox{padding:9px;font-size:clamp(16px,4.2vw,24px)}.feedback{font-size:clamp(17px,4vw,26px)}.correctAnswer{font-size:clamp(23px,6vw,34px)}.title{margin:2px 0 8px}.subtitle{margin-bottom:8px}}
+
+.mistakeMode .topbar,
+.mistakeMode .modeLine{
+  display:none !important;
+}
+.mistakeMode .input{
+  display:none !important;
+}
+.mistakeMode .answerRow{
+  justify-content:center;
+  margin-top:10px;
+}
+.mistakeMode .clueBox{
+  font-size:clamp(15px,3.1vw,23px);
+  padding:9px;
+  opacity:.82;
+}
+.nextAfterMistake{
+  margin-top:12px;
+  width:min(520px,100%);
+  font-size:clamp(20px,5vw,32px);
+  padding:16px 18px;
+}
+.correctAnswer{
+  display:inline-block;
+  margin-top:8px;
+  padding:10px 14px;
+  border-radius:16px;
+  background:rgba(255,211,106,.18);
+  border:1px solid rgba(255,211,106,.52);
+  color:#fff7df;
+  font-size:clamp(24px,6vw,44px);
+  font-weight:1000;
+  line-height:1.12;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+@media(max-width:700px){
+  .mistakeMode .card{padding:10px}
+  .mistakeMode .clueBox{font-size:clamp(14px,3.8vw,21px);padding:8px}
+  .correctAnswer{font-size:clamp(25px,7vw,38px);padding:9px 11px}
+  .nextAfterMistake{font-size:clamp(19px,5.5vw,30px);padding:14px 16px}
+}
+
+
+/* Mobilně úsporný režim po chybě: zůstává původní tlačítko POTVRDIT. */
+.mistakeMode .topbar,
+.mistakeMode .modeLine{
+  display:none !important;
+}
+.mistakeMode .input{
+  display:none !important;
+}
+.mistakeMode .answerRow{
+  justify-content:center;
+  margin-top:10px;
+}
+
+
+/* === Finální grafická úprava: pečetě, čas, status, větší indicie === */
+.topbar{display:grid!important;grid-template-columns:100px 1fr 100px!important;align-items:start!important;gap:10px!important;margin-bottom:4px!important}
+.modeSeal,.sectionSeal{width:96px!important;height:96px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-weight:1000!important;line-height:1.02!important;padding:8px!important;white-space:pre-line!important;border:3px solid #ffce55!important;box-shadow:inset 0 0 18px rgba(255,255,255,.22),inset 0 -18px 28px rgba(0,0,0,.22),0 0 0 3px rgba(80,32,8,.9),0 7px 18px rgba(0,0,0,.48)!important}
+.modeSeal{font-size:19px!important;letter-spacing:.02em!important}
+.modeSeal.training{background:linear-gradient(180deg,#8cecff 0%,#15738a 72%,#083947 100%)!important;color:#06212a!important}
+.modeSeal.mini{background:linear-gradient(180deg,#e2bbff 0%,#7c38bd 72%,#37165d 100%)!important;color:#1c082e!important}
+.modeSeal.challenge{background:linear-gradient(180deg,#d0ff9e 0%,#4d9a26 72%,#1e4a10 100%)!important;color:#081f00!important}
+.modeSeal.test{background:linear-gradient(180deg,#ffb1a9 0%,#d83333 72%,#7b1212 100%)!important;color:#fff!important}
+.sectionSeal{background:linear-gradient(180deg,#d9912e 0%,#8c4c12 70%,#4e2307 100%)!important;color:#fff!important;font-size:18px!important;letter-spacing:.01em!important}
+.timeCenter{text-align:center!important;font-size:clamp(42px,6.5vw,74px)!important;line-height:.95!important;font-weight:1000!important;color:#fff!important;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 16px rgba(255,255,255,.35)!important}
+.timeCenter .statusMini{display:block!important;width:min(520px,88%)!important;margin:8px auto 0!important;padding:7px 14px!important;border-radius:999px!important;border:1px solid rgba(255,211,106,.7)!important;background:rgba(0,0,0,.28)!important;font-size:clamp(20px,3.2vw,31px)!important;line-height:1.1!important;font-weight:1000!important;color:#7cff26!important;text-shadow:0 0 10px rgba(124,255,38,.35)!important}
+.timeCenter .statusMini .score{color:#20e6ff!important;text-shadow:0 0 10px rgba(32,230,255,.35)!important}
+.timeCenter .statusMini .dot{color:#ffd36a!important;padding:0 .35em!important}
+.modeLine{display:none!important}.badge{display:none!important}
+.promptType{color:#ff9db3!important;font-size:clamp(24px,4.4vw,48px)!important;line-height:1.08!important;margin:8px 0 12px!important;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 12px rgba(255,157,179,.24)!important}
+.clueBox{font-size:clamp(27px,5vw,56px)!important;padding:16px!important;line-height:1.12!important;border-color:rgba(255,190,35,.86)!important}
+.clues{gap:10px!important}.clue{padding:10px 12px!important;border-radius:16px!important;background:rgba(255,255,255,.065)!important}
+.answerRow{display:grid!important;grid-template-columns:1fr 74px!important;gap:0!important;margin-top:12px!important}
+.answerRow .input{border-radius:18px 0 0 18px!important;border-right:0!important;font-size:clamp(22px,3.2vw,34px)!important;padding:15px 16px!important}
+.answerRow #submitBtn{border-radius:0 18px 18px 0!important;min-width:74px!important;width:74px!important;padding:8px!important;font-size:36px!important;box-shadow:0 7px 0 #612507,0 9px 16px rgba(0,0,0,.32)!important}
+.mistakeMode .answerRow{display:flex!important;justify-content:center!important}
+@media(max-width:700px){
+.wrap{padding:6px!important;gap:6px!important}.card{padding:8px!important;border-radius:15px!important}
+.topbar{grid-template-columns:78px 1fr 78px!important;gap:4px!important;align-items:start!important}
+.modeSeal,.sectionSeal{width:74px!important;height:74px!important;padding:5px!important;border-width:2px!important}
+.modeSeal{font-size:15px!important}.sectionSeal{font-size:13px!important}
+.timeCenter{font-size:clamp(34px,10vw,58px)!important}
+.timeCenter .statusMini{width:96%!important;margin-top:5px!important;padding:5px 8px!important;font-size:clamp(17px,4.7vw,24px)!important}
+.promptType{font-size:clamp(22px,6vw,34px)!important;margin:6px 0 9px!important}
+.clueBox{font-size:clamp(25px,7.2vw,39px)!important;padding:10px!important;line-height:1.1!important}
+.clues{gap:8px!important}.clue{padding:8px 8px!important}
+.answerRow{grid-template-columns:1fr 64px!important;margin-top:9px!important}
+.answerRow .input{font-size:clamp(20px,5.3vw,28px)!important;padding:13px 11px!important}
+.answerRow #submitBtn{width:64px!important;min-width:64px!important;font-size:32px!important}
+.row{gap:6px!important}.row .btn{font-size:14px!important;padding:10px 8px!important}
+}
+
+
+/* === Doladění po reálném testu: čas, pečetě, mírně menší indicie === */
+.topbar{
+  grid-template-columns:112px 1fr 112px !important;
+  align-items:start !important;
+}
+.modeSeal,.sectionSeal{
+  width:104px !important;
+  height:104px !important;
+  min-width:104px !important;
+  min-height:104px !important;
+  max-width:104px !important;
+  max-height:104px !important;
+}
+.modeSeal{
+  font-size:22px !important;
+}
+.sectionSeal{
+  font-size:20px !important;
+  background:linear-gradient(180deg,#e4a13a 0%,#9a5618 68%,#542707 100%) !important;
+  color:#fff !important;
+}
+.timeCenter{
+  font-size:clamp(46px,7vw,78px) !important;
+  min-height:78px !important;
+}
+.timeCenter #time{
+  display:block !important;
+}
+.clueBox{
+  font-size:clamp(24px,4.4vw,48px) !important;
+  padding:14px !important;
+  line-height:1.12 !important;
+}
+.clues{
+  gap:9px !important;
+}
+.clue{
+  padding:9px 11px !important;
+}
+@media(max-width:700px){
+  .topbar{
+    grid-template-columns:84px 1fr 84px !important;
+    gap:5px !important;
+  }
+  .modeSeal,.sectionSeal{
+    width:80px !important;
+    height:80px !important;
+    min-width:80px !important;
+    min-height:80px !important;
+    max-width:80px !important;
+    max-height:80px !important;
+  }
+  .modeSeal{
+    font-size:17px !important;
+  }
+  .sectionSeal{
+    font-size:14px !important;
+  }
+  .timeCenter{
+    font-size:clamp(36px,10vw,58px) !important;
+    min-height:64px !important;
+  }
+  .timeCenter .statusMini{
+    font-size:clamp(16px,4.5vw,22px) !important;
+  }
+  .clueBox{
+    font-size:clamp(23px,6.5vw,35px) !important;
+    padding:9px !important;
+  }
+}
+
+
+/* === Finální mobilní rozvržení podle schváleného návrhu s klávesnicí === */
+@media(max-width:700px){
+  .wrap{padding:4px!important;gap:4px!important;min-height:100dvh!important}
+  .card{padding:6px 7px 7px!important;border-radius:14px!important}
+
+  .topbar{
+    display:grid!important;
+    grid-template-columns:72px 1fr 72px!important;
+    grid-template-rows:auto auto!important;
+    column-gap:4px!important;
+    row-gap:0!important;
+    align-items:start!important;
+    margin:0 0 2px!important;
+  }
+  .modeSeal{grid-column:1!important;grid-row:1 / span 2!important;justify-self:start!important}
+  .sectionSeal{grid-column:3!important;grid-row:1 / span 2!important;justify-self:end!important}
+  .modeSeal,.sectionSeal{
+    width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important;
+    max-width:68px!important;max-height:68px!important;padding:4px!important;border-width:2px!important;
+  }
+  .modeSeal{font-size:15px!important}
+  .sectionSeal{
+    font-size:13px!important;
+    background:linear-gradient(180deg,#e4a13a 0%,#9a5618 68%,#542707 100%)!important;
+    color:#fff!important;
+  }
+  .timeCenter{
+    grid-column:2!important;grid-row:1 / span 2!important;align-self:start!important;
+    font-size:clamp(32px,9vw,48px)!important;line-height:.9!important;
+    min-height:auto!important;padding-top:0!important;
+  }
+  .timeCenter #time{display:block!important;margin:0!important}
+  .timeCenter .statusMini{
+    display:block!important;width:100%!important;margin:5px auto 0!important;padding:3px 5px!important;
+    border-radius:999px!important;font-size:clamp(15px,4.3vw,21px)!important;
+    line-height:1.05!important;white-space:nowrap!important;
+  }
+
+  .promptType{
+    font-size:clamp(22px,6vw,32px)!important;
+    line-height:1.08!important;
+    margin:6px 0 7px!important;
+  }
+
+  .clueBox{
+    font-size:clamp(25px,7.1vw,38px)!important;
+    padding:7px!important;
+    line-height:1.06!important;
+    border-radius:16px!important;
+  }
+  .clues{gap:4px!important}
+  .clue{
+    padding:6px 7px!important;
+    border-radius:13px!important;
+    line-height:1.05!important;
+  }
+
+  .answerRow{
+    display:grid!important;
+    grid-template-columns:1fr 62px!important;
+    gap:0!important;
+    margin-top:6px!important;
+  }
+  .answerRow .input{
+    font-size:clamp(20px,5.3vw,28px)!important;
+    padding:11px 10px!important;
+    border-radius:16px 0 0 16px!important;
+    border-right:0!important;
+    min-height:52px!important;
+  }
+  .answerRow #submitBtn{
+    width:62px!important;
+    min-width:62px!important;
+    font-size:31px!important;
+    padding:7px!important;
+    border-radius:0 16px 16px 0!important;
+  }
+
+  .row{gap:5px!important;margin-top:4px!important}
+  .row .btn{font-size:13px!important;padding:8px 7px!important}
+  .feedback{min-height:32px!important;margin:3px!important}
+
+  .mistakeMode .clueBox{
+    font-size:clamp(18px,5vw,27px)!important;
+    padding:6px!important;
+  }
+  .mistakeMode .answerRow{
+    display:flex!important;
+    justify-content:center!important;
+    margin-top:6px!important;
+  }
+}
+
+
+/* === Android fix: pevné zóny v horním panelu + viditelné odpovědní pole === */
+@media(max-width:700px){
+  .wrap{
+    padding:4px !important;
+    gap:4px !important;
+    min-height:100dvh !important;
+  }
+  .card{
+    position:relative !important;
+    padding:6px 7px 7px !important;
+    border-radius:14px !important;
+  }
+
+  .topbar{
+    position:relative !important;
+    display:block !important;
+    height:112px !important;
+    margin:0 0 4px !important;
+  }
+  .modeSeal,.sectionSeal{
+    position:absolute !important;
+    top:0 !important;
+    width:68px !important;
+    height:68px !important;
+    min-width:68px !important;
+    min-height:68px !important;
+    max-width:68px !important;
+    max-height:68px !important;
+    padding:4px !important;
+    border-width:2px !important;
+    z-index:2 !important;
+  }
+  .modeSeal{
+    left:0 !important;
+    font-size:15px !important;
+  }
+  .sectionSeal{
+    right:0 !important;
+    font-size:13px !important;
+    background:linear-gradient(180deg,#e4a13a 0%,#9a5618 68%,#542707 100%) !important;
+    color:#fff !important;
+  }
+  .timeCenter{
+    position:absolute !important;
+    top:0 !important;
+    left:50% !important;
+    transform:translateX(-50%) !important;
+    width:calc(100% - 148px) !important;
+    min-height:0 !important;
+    padding:0 !important;
+    margin:0 !important;
+    text-align:center !important;
+    font-size:clamp(34px,9.2vw,50px) !important;
+    line-height:.9 !important;
+    z-index:1 !important;
+  }
+  .timeCenter #time{
+    display:block !important;
+    margin:0 !important;
+    padding:0 !important;
+  }
+  .timeCenter .statusMini{
+    display:block !important;
+    width:100% !important;
+    margin:5px auto 0 !important;
+    padding:3px 4px !important;
+    border-radius:999px !important;
+    font-size:clamp(14px,4vw,20px) !important;
+    line-height:1.05 !important;
+    white-space:normal !important;
+  }
+
+  .promptType{
+    font-size:clamp(21px,5.6vw,31px) !important;
+    line-height:1.05 !important;
+    margin:4px 0 6px !important;
+  }
+
+  .clueBox{
+    font-size:clamp(23px,6.3vw,35px) !important;
+    padding:6px !important;
+    line-height:1.04 !important;
+    border-radius:16px !important;
+  }
+  .clues{
+    gap:3px !important;
+  }
+  .clue{
+    padding:5px 7px !important;
+    border-radius:12px !important;
+    line-height:1.04 !important;
+  }
+
+  .answerRow{
+    display:grid !important;
+    grid-template-columns:1fr 62px !important;
+    gap:0 !important;
+    margin-top:5px !important;
+  }
+  .answerRow .input{
+    font-size:clamp(20px,5.2vw,27px) !important;
+    padding:10px 10px !important;
+    min-height:50px !important;
+    border-radius:16px 0 0 16px !important;
+    border-right:0 !important;
+  }
+  .answerRow #submitBtn{
+    width:62px !important;
+    min-width:62px !important;
+    font-size:30px !important;
+    padding:7px !important;
+    border-radius:0 16px 16px 0 !important;
+  }
+
+  .feedback{
+    min-height:28px !important;
+    margin:2px !important;
+  }
+  .row{
+    gap:5px !important;
+    margin-top:3px !important;
+  }
+  .row .btn{
+    font-size:13px !important;
+    padding:8px 7px !important;
+  }
+
+  body.keyboardOpen .row{
+    display:none !important;
+  }
+  body.keyboardOpen .topbar{
+    height:104px !important;
+  }
+  body.keyboardOpen .modeSeal,
+  body.keyboardOpen .sectionSeal{
+    width:64px !important;
+    height:64px !important;
+    min-width:64px !important;
+    min-height:64px !important;
+    max-width:64px !important;
+    max-height:64px !important;
+  }
+  body.keyboardOpen .timeCenter{
+    width:calc(100% - 140px) !important;
+    font-size:clamp(32px,8.7vw,46px) !important;
+  }
+  body.keyboardOpen .promptType{
+    margin:3px 0 5px !important;
+    font-size:clamp(20px,5.4vw,30px) !important;
+  }
+  body.keyboardOpen .clueBox{
+    font-size:clamp(22px,6vw,34px) !important;
+    padding:5px !important;
+  }
+  body.keyboardOpen .clues{
+    gap:2px !important;
+  }
+  body.keyboardOpen .clue{
+    padding:4px 6px !important;
+  }
+  body.keyboardOpen .answerRow{
+    margin-top:4px !important;
+  }
+
+  .mistakeMode .topbar{
+    display:none !important;
+  }
+  .mistakeMode .answerRow{
+    display:flex !important;
+    justify-content:center !important;
+  }
+}
+
+.mistakeMode .answerRow { display: none !important; }
+.dictionaryNotice {
+  margin: 0 auto 18px;
+  padding: 14px 16px;
+  border: 2px solid #7a4200;
+  border-radius: 12px;
+  background: #fff0bc;
+  color: #442400;
+  font-size: clamp(17px, 4vw, 21px);
+  font-weight: 800;
+  text-align: center;
+}
+@media(min-width:701px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sectionSeal{font-size:clamp(10px,2.4vw,16px)!important}
+</style>
+
+<style>
+.results-btn{
+  margin: .45rem;
+  padding: .7rem 1rem;
+  border-radius: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+</style>
+
+</head>
+<body>
+<div class="wrap" id="app"></div><div class="confetti" id="confetti"></div>
+<script>
+// Sem vlož adresu nasazené webové aplikace a odkaz na výsledkovou tabulku.
+const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxeULcenUHRAAn0xTzs2v3QJj8O3Nys5ujoZmyxdR6MTFuwat8WJCEvYSarGi9fpwhd4A/exec";
+const RESULTS_SHEET_URL = "https://docs.google.com/spreadsheets/d/1UyU1ay6aWzEnBIX0PBCg-gmu5ut1PCMQ6SFoP4cu_80/edit?gid=0#gid=0";
+function openResults(){
+  if(RESULTS_SHEET_URL) window.open(RESULTS_SHEET_URL, '_blank', 'noopener');
+  else window.alert('Výsledková tabulka zatím není připojena.');
+}
+const QUESTIONS = [
+  {
+    "id": "ortofonie-01",
+    "section": "Příklad",
+    "question": "Mluvčí vyslovuje ve slově ryba hlásku r hluboko v zadní části úst. Která disciplína určuje, jak se má české r správně tvořit?",
+    "answers": [
+      "ortofonie",
+      "ortofónie",
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortofonie-02",
+    "section": "Příklad",
+    "question": "Mluvčí při vyslovení s ve slově sova vysouvá jazyk mezi zuby. Která disciplína posoudí, zda takto vytvořené s odpovídá spisovné výslovnosti?",
+    "answers": [
+      "ortofonie",
+      "ortofónie",
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortofonie-03",
+    "section": "Příklad",
+    "question": "Při vyslovení slova řeka zní první hláska jako obyčejné r. Která disciplína stanovuje, jak má správně znít samotné ř?",
+    "answers": [
+      "ortofonie",
+      "ortofónie",
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortofonie-04",
+    "section": "Příklad",
+    "question": "Při vyslovení l ve slově les se špička jazyka dotýká horních zubů. Která disciplína posoudí, zda je to náležité místo pro tvoření českého l?",
+    "answers": [
+      "ortofonie",
+      "ortofónie",
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortofonie-05",
+    "section": "Příklad",
+    "question": "Mluvčí vyslovuje š ve slově šála tak, že vzduch uniká jednou stranou úst a hláska zní nezvykle. Která disciplína stanovuje její náležité tvoření a znění?",
+    "answers": [
+      "ortofonie",
+      "ortofónie",
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortofonie-06",
+    "section": "Příklad",
+    "question": "Moderátor vyslovuje e ve slově med nápadně otevřeně, takže se hláska zvukem blíží k a. Která disciplína posoudí, zda takové znění e odpovídá spisovné výslovnosti?",
+    "answers": [
+      "ortofonie",
+      "ortofónie",
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortofonie-07",
+    "section": "Příklad",
+    "question": "Ve slově oko vyslovuje mluvčí o bez zaokrouhlení rtů. Která disciplína řeší, jak mají být rty při náležité výslovnosti českého o nastaveny?",
+    "answers": [
+      "ortofonie",
+      "ortofónie",
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortofonie-08",
+    "section": "Příklad",
+    "question": "Při vyslovení slova nos zazní místo počátečního n téměř d. Která disciplína určuje, jak má při správném tvoření hlásky n proudit vzduch?",
+    "answers": [
+      "ortofonie",
+      "ortofónie",
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortofonie-09",
+    "section": "Příklad",
+    "question": "Mluvčí začíná slovo ťukat hláskou, která zní jako tvrdé t. Která disciplína určuje, jak má být při správném tvoření ť nastaven jazyk?",
+    "answers": [
+      "ortofonie",
+      "ortofónie",
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortofonie-10",
+    "section": "Příklad",
+    "question": "Ve slově cena mluvčí tvoří c pouhým syčením, takže zní jako s. Která disciplína stanovuje, jak se má české c náležitě tvořit?",
+    "answers": [
+      "ortofonie",
+      "ortofónie",
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortoepie-01",
+    "section": "Příklad",
+    "question": "Na konci věty Na rybníku je led zazní slovo led jako [let]. Která disciplína určuje, jak se ve spisovné češtině vyslovují znělé souhlásky před pauzou?",
+    "answers": [
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortoepie-02",
+    "section": "Příklad",
+    "question": "Při čtení slova prosba jeden žák vysloví [prozba] a druhý [prosba]. Která disciplína rozhoduje, která výslovnost této souhláskové skupiny je spisovná?",
+    "answers": [
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortoepie-03",
+    "section": "Příklad",
+    "question": "Jeden mluvčí vysloví shoda jako [schoda], druhý jako [zhoda]. Která disciplína posoudí, zda jsou obě podoby spisovné?",
+    "answers": [
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortoepie-04",
+    "section": "Příklad",
+    "question": "Žák přečte slovo dětský jako [děckí]. Která disciplína posoudí, zda je taková výslovnost skupiny ts ve spisovném projevu náležitá?",
+    "answers": [
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortoepie-05",
+    "section": "Příklad",
+    "question": "Při spojení pod stolem zazní na konci předložky [t]. Která disciplína stanovuje, jak se ve spisovném projevu vyslovují sousední souhlásky na hranici slov?",
+    "answers": [
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortoepie-06",
+    "section": "Příklad",
+    "question": "Při čtení spojení do školy žák váhá, zda má hlavní přízvuk položit na do, nebo na první slabiku slova školy. Která disciplína se zabývá správným umístěním přízvuku v takovém spojení?",
+    "answers": [
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortoepie-07",
+    "section": "Příklad",
+    "question": "Dva žáci čtou slovo dcera. První vyslovuje úvodní d zvlášť, druhý začne rovnou hláskou [c]. Která disciplína určuje spisovnou výslovnost tohoto slova?",
+    "answers": [
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortoepie-08",
+    "section": "Příklad",
+    "question": "Ve spojení v oku mluvčí před počátečním o krátce přeruší proud hlasu. Která disciplína řeší, kdy se v takových spojeních ve spisovné češtině užívá ráz?",
+    "answers": [
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortoepie-09",
+    "section": "Příklad",
+    "question": "Žák při referátu váhá, zda slovo design vyslovit [dyzajn], nebo ho přečíst podle české výslovnosti jednotlivých písmen. Která disciplína určuje spisovnou výslovnost přejatých slov?",
+    "answers": [
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortoepie-10",
+    "section": "Příklad",
+    "question": "Ve slově banka zní n před k jinak než ve slově vana. Která disciplína posuzuje, jaká výslovnost n je v tomto hláskovém spojení náležitá?",
+    "answers": [
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "ortografie-01",
+    "section": "Příklad",
+    "question": "Žák váhá mezi zápisy ozvalo se vytí a ozvalo se vití, když popisuje zvuk vlka. Která disciplína stanovuje pravidla psaní i a y?",
+    "answers": [
+      "ortografie",
+      "pravopis"
+    ]
+  },
+  {
+    "id": "ortografie-02",
+    "section": "Příklad",
+    "question": "V názvu ulice Na Příkopě si žák není jistý, která písmena mají být velká. Která disciplína řeší tento problém?",
+    "answers": [
+      "ortografie",
+      "pravopis"
+    ]
+  },
+  {
+    "id": "ortografie-03",
+    "section": "Příklad",
+    "question": "Žák slyší na konci slova dub hlásku [p] a váhá mezi zápisy dub a dup. Která disciplína stanovuje náležitou psanou podobu?",
+    "answers": [
+      "ortografie",
+      "pravopis"
+    ]
+  },
+  {
+    "id": "ortografie-04",
+    "section": "Příklad",
+    "question": "V textu se objevily podoby zapomněl a zapoměl. Která disciplína řeší pravidla zápisu skupin mě a mně?",
+    "answers": [
+      "ortografie",
+      "pravopis"
+    ]
+  },
+  {
+    "id": "ortografie-05",
+    "section": "Příklad",
+    "question": "Při psaní věty Na výlet nakonec nepřišla žák váhá, zda napsat nakonec dohromady, nebo na konec zvlášť. Která disciplína stanovuje pravidla takového zápisu?",
+    "answers": [
+      "ortografie",
+      "pravopis"
+    ]
+  },
+  {
+    "id": "ortografie-06",
+    "section": "Příklad",
+    "question": "Žák doplňuje do věty Děti se vrátil_ z výletu poslední písmeno. Která disciplína řeší volbu i nebo y v koncovce příčestí?",
+    "answers": [
+      "ortografie",
+      "pravopis"
+    ]
+  },
+  {
+    "id": "ortografie-07",
+    "section": "Příklad",
+    "question": "Ve větě Zavolej mi až dorazíš chybí čárka. Která disciplína stanovuje pravidla jejího zápisu mezi větami v souvětí?",
+    "answers": [
+      "ortografie",
+      "pravopis"
+    ]
+  },
+  {
+    "id": "ortografie-08",
+    "section": "Příklad",
+    "question": "Žák potřebuje na konci řádku rozdělit slovo knihovna. Která disciplína stanovuje pravidla, podle nichž ho může rozdělit?",
+    "answers": [
+      "ortografie",
+      "pravopis"
+    ]
+  },
+  {
+    "id": "ortografie-09",
+    "section": "Příklad",
+    "question": "V písemném popisu sportovní akce žák váhá mezi zápisy krátký běh a krátký bjeh. Která disciplína řeší pravidla zápisu skupin bě a bje?",
+    "answers": [
+      "ortografie",
+      "pravopis"
+    ]
+  },
+  {
+    "id": "ortografie-10",
+    "section": "Příklad",
+    "question": "Žák si ve větě Kvůli úrazu zůstal doma není jistý, kde napsat ú a kde ů. Která disciplína stanovuje pravidla pro zápis těchto dvou písmen?",
+    "answers": [
+      "ortografie",
+      "pravopis"
+    ]
+  },
+  {
+    "id": "fonologie-01",
+    "section": "Příklad",
+    "question": "Slova pes a les se liší jedinou hláskou, ale označují různé věci. Která disciplína zkoumá, zda takový rozdíl umožňuje rozlišit dvě slova?",
+    "answers": [
+      "fonologie"
+    ]
+  },
+  {
+    "id": "fonologie-02",
+    "section": "Příklad",
+    "question": "Ve slovech rada a ráda stačí změnit délku první samohlásky a změní se význam. Která disciplína zkoumá rozlišovací funkci délky samohlásek?",
+    "answers": [
+      "fonologie"
+    ]
+  },
+  {
+    "id": "fonologie-03",
+    "section": "Příklad",
+    "question": "Ve slově nos zní n jinak než před k ve slově banka. Která disciplína zkoumá, zda jsou tyto dvě zvukové podoby samostatnými fonémy, nebo variantami téhož fonému?",
+    "answers": [
+      "fonologie"
+    ]
+  },
+  {
+    "id": "fonologie-04",
+    "section": "Příklad",
+    "question": "Slova kos a koš se liší pouze závěrečnou hláskou. Která disciplína na základě takových dvojic určuje, které hlásky v češtině tvoří samostatné fonémy?",
+    "answers": [
+      "fonologie"
+    ]
+  },
+  {
+    "id": "fonologie-05",
+    "section": "Příklad",
+    "question": "Slova ten a den ukazují, že znělost může rozlišit význam. Na konci samostatně vyslovených slov let a led však obě zakončení znějí stejně. Která disciplína zkoumá, kde se tento rozdíl v systému češtiny uplatňuje a kde zaniká?",
+    "answers": [
+      "fonologie"
+    ]
+  },
+  {
+    "id": "fonologie-06",
+    "section": "Příklad",
+    "question": "Souhlásky p a b se liší znělostí, podobně jako t a d. Která disciplína zkoumá, jaké rozlišovací rysy stejně uspořádávají více dvojic českých fonémů?",
+    "answers": [
+      "fonologie"
+    ]
+  },
+  {
+    "id": "fonologie-07",
+    "section": "Příklad",
+    "question": "České slovo může začínat skupinou souhlásek vzp-, například slovo vzpoura. Která disciplína zkoumá, jaké kombinace fonémů čeština na začátku slov umožňuje?",
+    "answers": [
+      "fonologie"
+    ]
+  },
+  {
+    "id": "fonologie-08",
+    "section": "Příklad",
+    "question": "V češtině délka samohlásky odlišuje například byt a být. Která disciplína zjišťuje, zda má délka stejnou rozlišovací funkci i v jiném jazyce?",
+    "answers": [
+      "fonologie"
+    ]
+  },
+  {
+    "id": "fonologie-09",
+    "section": "Příklad",
+    "question": "Ve slově vlk tvoří jádro slabiky l. Která disciplína zkoumá, které fonémy mohou v češtině fungovat jako jádro slabiky?",
+    "answers": [
+      "fonologie"
+    ]
+  },
+  {
+    "id": "fonologie-10",
+    "section": "Příklad",
+    "question": "Česká slova vír a výr mají stejnou výslovnost. Která disciplína určuje, zda písmena í a ý představují jeden, nebo dva samostatné fonémy?",
+    "answers": [
+      "fonologie"
+    ]
+  },
+  {
+    "id": "morfologie-01",
+    "section": "Příklad",
+    "question": "V řadě žena, ženy, ženě, ženu se mění pád téhož slova. Která disciplína zkoumá jeho skloňování?",
+    "answers": [
+      "morfologie",
+      "tvarosloví"
+    ]
+  },
+  {
+    "id": "morfologie-02",
+    "section": "Příklad",
+    "question": "Žák porovnává tvary nesu, neseš a neseme. Která disciplína zkoumá, jak se sloveso mění podle osoby a čísla?",
+    "answers": [
+      "morfologie",
+      "tvarosloví"
+    ]
+  },
+  {
+    "id": "morfologie-03",
+    "section": "Příklad",
+    "question": "Žák má určit slovní druh výrazu kolem ve větách Prošel kolem domu a Prošel kolem. Která disciplína se zabývá zařazováním slov k slovním druhům?",
+    "answers": [
+      "morfologie",
+      "tvarosloví"
+    ]
+  },
+  {
+    "id": "morfologie-04",
+    "section": "Příklad",
+    "question": "Žák porovnává tvary dobrý, lepší a nejlepší. Která disciplína zkoumá stupňování přídavných jmen?",
+    "answers": [
+      "morfologie",
+      "tvarosloví"
+    ]
+  },
+  {
+    "id": "morfologie-05",
+    "section": "Příklad",
+    "question": "Při porovnání tvarů účastnil se, účastní se a bude se účastnit žák určuje slovesný čas. Která disciplína zkoumá, jak se čas vyjadřuje slovesnými tvary?",
+    "answers": [
+      "morfologie",
+      "tvarosloví"
+    ]
+  },
+  {
+    "id": "morfologie-06",
+    "section": "Příklad",
+    "question": "Ve větách Čteš knihu, Čti knihu a Četl bys knihu mají tvary téhož slovesa různý způsob. Která disciplína zkoumá, jak se jednotlivé slovesné způsoby vyjadřují?",
+    "answers": [
+      "morfologie",
+      "tvarosloví"
+    ]
+  },
+  {
+    "id": "morfologie-07",
+    "section": "Příklad",
+    "question": "Žák má určit rod, číslo a pád podstatného jména ve spojení se štěňaty. Která disciplína se zabývá těmito mluvnickými kategoriemi?",
+    "answers": [
+      "morfologie",
+      "tvarosloví"
+    ]
+  },
+  {
+    "id": "morfologie-08",
+    "section": "Příklad",
+    "question": "Žák si všimne, že se v řadě tři psi, bez tří psů a se třemi psy mění tvar číslovky tři. Která disciplína se zabývá skloňováním číslovek?",
+    "answers": [
+      "morfologie",
+      "tvarosloví"
+    ]
+  },
+  {
+    "id": "morfologie-09",
+    "section": "Příklad",
+    "question": "Žák porovnává tvary očima ve spojení viděl to vlastníma očima a oky ve spojení síť s velkými oky. Která disciplína zkoumá, jaké tvary má podstatné jméno oko v jednotlivých významech?",
+    "answers": [
+      "morfologie",
+      "tvarosloví"
+    ]
+  },
+  {
+    "id": "morfologie-10",
+    "section": "Příklad",
+    "question": "Žák sestavuje řadu tvarů zájmena já: mě, mně, mnou. Která disciplína zkoumá, jak se osobní zájmena skloňují?",
+    "answers": [
+      "morfologie",
+      "tvarosloví"
+    ]
+  },
+  {
+    "id": "onomastika-01",
+    "section": "Příklad",
+    "question": "V jedné třídě jsou dva Janové. Spolužáci jim říkají Honza a Jenda. Která disciplína zkoumá, jaké domácí podoby mají rodná jména a jak je lidé užívají?",
+    "answers": [
+      "onomastika"
+    ]
+  },
+  {
+    "id": "onomastika-02",
+    "section": "Příklad",
+    "question": "Slovo kovář označuje řemeslníka, kdežto Kovář je příjmení. Která disciplína zkoumá, jak se názvy povolání začaly užívat jako rodová jména?",
+    "answers": [
+      "onomastika",
+      "etymologie"
+    ]
+  },
+  {
+    "id": "onomastika-03",
+    "section": "Příklad",
+    "question": "Na mapách najdeme více obcí jménem Nová Ves. Která disciplína zkoumá, proč stejný název vznikal u různých sídel?",
+    "answers": [
+      "onomastika",
+      "etymologie"
+    ]
+  },
+  {
+    "id": "onomastika-04",
+    "section": "Příklad",
+    "question": "Pro jedno město se užívají názvy Ústí nad Labem a Aussig. Která disciplína zkoumá, jak se u téhož sídla užívají jeho jména v různých jazycích?",
+    "answers": [
+      "onomastika"
+    ]
+  },
+  {
+    "id": "onomastika-05",
+    "section": "Příklad",
+    "question": "V názvech Ústí nad Labem a Ústí nad Orlicí se jednotlivá města rozlišují podle řek. Která disciplína zkoumá, jak takové doplnění pomáhá rozlišit místní jména?",
+    "answers": [
+      "onomastika"
+    ]
+  },
+  {
+    "id": "onomastika-06",
+    "section": "Příklad",
+    "question": "Na staré mapě je u pole napsáno Na Pískách. Která disciplína zkoumá, podle čeho lidé pojmenovávali pole, louky a další části krajiny?",
+    "answers": [
+      "onomastika",
+      "etymologie"
+    ]
+  },
+  {
+    "id": "onomastika-07",
+    "section": "Příklad",
+    "question": "Na starém plánu má jedna ulice jiný název než dnes. Která disciplína zkoumá, jak a proč se v průběhu doby mění jména ulic?",
+    "answers": [
+      "onomastika"
+    ]
+  },
+  {
+    "id": "onomastika-08",
+    "section": "Příklad",
+    "question": "Jeden pes se jmenuje Rex a druhý Čert. Která disciplína zkoumá, jak lidé vybírají vlastní jména pro jednotlivá zvířata?",
+    "answers": [
+      "onomastika"
+    ]
+  },
+  {
+    "id": "onomastika-09",
+    "section": "Příklad",
+    "question": "Spisovatel používá na obálkách knih jiné jméno než v občanském průkazu. Která disciplína zkoumá, jak lidé volí a užívají taková autorská jména?",
+    "answers": [
+      "onomastika"
+    ]
+  },
+  {
+    "id": "onomastika-10",
+    "section": "Příklad",
+    "question": "V rejstříku jsou názvy různých spolků, které mají v názvu slovo Slovan. Která disciplína zkoumá, z čeho se skládají vlastní jména spolků a co vedlo k jejich výběru?",
+    "answers": [
+      "onomastika"
+    ]
+  },
+  {
+    "id": "semantika-01",
+    "section": "Příklad",
+    "question": "Ve větách Koruna stromu se ve větru ohýbala a Král si nasadil korunu označuje slovo koruna pokaždé něco jiného. Která disciplína zkoumá, jak kontext pomáhá určit, který význam slova je právě použit?",
+    "answers": [
+      "sémantika",
+      "lexikologie"
+    ]
+  },
+  {
+    "id": "semantika-02",
+    "section": "Příklad",
+    "question": "Ve větě Petr je liška označuje slovo liška člověka. Která disciplína zkoumá, která vlastnost zvířete se v tomto přeneseném významu přisuzuje Petrovi?",
+    "answers": [
+      "sémantika"
+    ]
+  },
+  {
+    "id": "semantika-03",
+    "section": "Příklad",
+    "question": "Věta Každý žák přečetl jednu knihu připouští, že všichni četli stejnou knihu i že každý četl jinou. Která disciplína zkoumá takové dvojí významové čtení věty?",
+    "answers": [
+      "sémantika"
+    ]
+  },
+  {
+    "id": "semantika-04",
+    "section": "Příklad",
+    "question": "Z věty Jana koupila tulipány vyplývá, že Jana koupila květiny. Která disciplína vysvětluje, proč tento závěr plyne z významového vztahu mezi slovy tulipán a květina?",
+    "answers": [
+      "sémantika",
+      "lexikologie"
+    ]
+  },
+  {
+    "id": "semantika-05",
+    "section": "Příklad",
+    "question": "Věta Eva přestala chodit do sboru předpokládá, že tam dříve chodila. Která disciplína zkoumá, jaký předpoklad do věty vnáší sloveso přestat?",
+    "answers": [
+      "sémantika"
+    ]
+  },
+  {
+    "id": "semantika-06",
+    "section": "Příklad",
+    "question": "Ve větě Petr může odejít může jít o dovolení i o pouhou možnost. Která disciplína zkoumá, jaký význam má v daném kontextu sloveso moci?",
+    "answers": [
+      "sémantika"
+    ]
+  },
+  {
+    "id": "semantika-07",
+    "section": "Příklad",
+    "question": "Věty Ne všichni žáci odevzdali práci a Žádný žák neodevzdal práci sdělují různé věci. Která disciplína zkoumá, jak se na tomto rozdílu podílí zápor a výrazy všichni a žádný?",
+    "answers": [
+      "sémantika"
+    ]
+  },
+  {
+    "id": "semantika-08",
+    "section": "Příklad",
+    "question": "Po větě Někteří žáci odevzdali práci lze dodat dokonce všichni. Která disciplína zkoumá, zda výraz někteří svým významem vylučuje možnost, že práci odevzdali všichni?",
+    "answers": [
+      "sémantika"
+    ]
+  },
+  {
+    "id": "semantika-09",
+    "section": "Příklad",
+    "question": "Věty Jen Jana přečetla článek a Jana přečetla jen článek se liší umístěním slova jen. Která disciplína zkoumá, jak se tím mění to, koho nebo co věta vylučuje?",
+    "answers": [
+      "sémantika",
+      "syntax",
+      "skladba"
+    ]
+  },
+  {
+    "id": "semantika-10",
+    "section": "Příklad",
+    "question": "Z věty Petr rozbil sklenici plyne, že se sklenice rozbila, zatímco z věty Petr se pokusil rozbít sklenici to neplyne. Která disciplína zkoumá, jak spojení pokusil se mění to, co věta tvrdí?",
+    "answers": [
+      "sémantika"
+    ]
+  },
+  {
+    "id": "etymologie-01",
+    "section": "Příklad",
+    "question": "Žák chce zjistit, z kterého jazyka se do češtiny dostalo slovo adresa. Která disciplína pátrá po původu takového slova?",
+    "answers": [
+      "etymologie"
+    ]
+  },
+  {
+    "id": "etymologie-02",
+    "section": "Příklad",
+    "question": "Staré texty dokládají podobu slova, která se od dnešní liší. Která disciplína využívá takové doklady k odhalení původní podoby slova sníh?",
+    "answers": [
+      "etymologie"
+    ]
+  },
+  {
+    "id": "etymologie-03",
+    "section": "Příklad",
+    "question": "České slovo noc se podobá latinskému nox. Která disciplína zkoumá, zda lze obě slova odvodit od společného předka?",
+    "answers": [
+      "etymologie"
+    ]
+  },
+  {
+    "id": "etymologie-04",
+    "section": "Příklad",
+    "question": "České brýle a německé Brille znějí podobně. Která disciplína zkoumá, zda české slovo vzniklo přejímkou z němčiny a jak se při ní proměnilo?",
+    "answers": [
+      "etymologie"
+    ]
+  },
+  {
+    "id": "etymologie-05",
+    "section": "Příklad",
+    "question": "Žák se ptá, co slovo daň původně označovalo a jak získalo dnešní význam povinného odvodu. Která disciplína zkoumá původ slova spolu s vývojem jeho významu?",
+    "answers": [
+      "etymologie"
+    ]
+  },
+  {
+    "id": "etymologie-06",
+    "section": "Příklad",
+    "question": "Slova sklo a sklenice si jsou podobná. Která disciplína pomocí nejstarších dokladů zjišťuje, jak spolu historicky souvisejí?",
+    "answers": [
+      "etymologie"
+    ]
+  },
+  {
+    "id": "etymologie-07",
+    "section": "Příklad",
+    "question": "Badatele zajímá, zda slovo robot vzniklo ze staršího slova robota a jak spolu souvisejí jejich původní významy. Která disciplína zkoumá takový vztah?",
+    "answers": [
+      "etymologie"
+    ]
+  },
+  {
+    "id": "etymologie-08",
+    "section": "Příklad",
+    "question": "Slova velbloud a bloudit mají podobnou část. Která disciplína zjišťuje, zda je tato podobnost stopou společného původu, nebo je jen zdánlivá?",
+    "answers": [
+      "etymologie"
+    ]
+  },
+  {
+    "id": "etymologie-09",
+    "section": "Příklad",
+    "question": "Žák chce zjistit, zda se slovo čokoláda dostalo do češtiny přímo z jazyka, v němž vzniklo, nebo přes další jazyky. Která disciplína sleduje takovou cestu slova?",
+    "answers": [
+      "etymologie"
+    ]
+  },
+  {
+    "id": "etymologie-10",
+    "section": "Příklad",
+    "question": "České slovo mrak má v jiných slovanských jazycích podobné protějšky. Která disciplína tyto podoby porovnává, aby vystopovala jejich původní společné slovo?",
+    "answers": [
+      "etymologie"
+    ]
+  },
+  {
+    "id": "frazeologie-01",
+    "section": "Příklad",
+    "question": "Ve větě Po poradě hodil flintu do žita znamená celé spojení, že se dotyčný vzdal. Která disciplína zkoumá taková ustálená víceslovná spojení s obrazným významem?",
+    "answers": [
+      "frazeologie"
+    ]
+  },
+  {
+    "id": "frazeologie-02",
+    "section": "Příklad",
+    "question": "Říká se koupit zajíce v pytli. Se spojením koupit králíka v pytli se běžně nesetkáme, i když jde o podobné zvíře. Která disciplína zkoumá, nakolik lze slova v ustáleném rčení zaměňovat?",
+    "answers": [
+      "frazeologie"
+    ]
+  },
+  {
+    "id": "frazeologie-03",
+    "section": "Příklad",
+    "question": "V obratech taháš mě za nos a včera jsi mě tahal za nos se mění slovesný tvar, ale obrazný význam spojení zůstává stejný. Která disciplína zkoumá, které části ustáleného rčení lze ohýbat?",
+    "answers": [
+      "frazeologie",
+      "morfologie",
+      "tvarosloví"
+    ]
+  },
+  {
+    "id": "frazeologie-04",
+    "section": "Příklad",
+    "question": "Ve větě Po té poznámce se kousl do jazyka může jít o skutečné kousnutí nebo o to, že se zarazil, aby už nic dalšího neřekl. Která disciplína zkoumá užití spojení kousnout se do jazyka jako ustáleného rčení?",
+    "answers": [
+      "frazeologie"
+    ]
+  },
+  {
+    "id": "frazeologie-05",
+    "section": "Příklad",
+    "question": "Spojení mít hluboko do kapsy a obracet každou korunu se obě vztahují k nedostatku peněz. Která disciplína porovnává významy takových ustálených obratů?",
+    "answers": [
+      "frazeologie",
+      "sémantika",
+      "lexikologie"
+    ]
+  },
+  {
+    "id": "frazeologie-06",
+    "section": "Příklad",
+    "question": "Mluvčí popíše tichou třídu obratem bylo tam ticho jako v hrobě. Která disciplína zkoumá přirovnání, která se v jazyce opakují v ustálené podobě?",
+    "answers": [
+      "frazeologie"
+    ]
+  },
+  {
+    "id": "frazeologie-07",
+    "section": "Příklad",
+    "question": "Jeden mluvčí řekne být v sedmém nebi, druhý ocitnout se v sedmém nebi. Která disciplína zkoumá, zda jde o dvě podoby téhož ustáleného obratu?",
+    "answers": [
+      "frazeologie"
+    ]
+  },
+  {
+    "id": "frazeologie-08",
+    "section": "Příklad",
+    "question": "Reklama pozmění přísloví Bez práce nejsou koláče na Bez trouby nejsou koláče. Která disciplína zkoumá, proč je původní přísloví rozpoznatelné i po této záměně?",
+    "answers": [
+      "frazeologie"
+    ]
+  },
+  {
+    "id": "frazeologie-09",
+    "section": "Příklad",
+    "question": "Spojení mít máslo na hlavě se běžně užívá obrazně, zatímco spojení mít čepici na hlavě je běžný doslovný popis. Která disciplína zkoumá hranici mezi ustáleným rčením a volným spojením slov?",
+    "answers": [
+      "frazeologie"
+    ]
+  },
+  {
+    "id": "frazeologie-10",
+    "section": "Příklad",
+    "question": "Spojení tomu nasadil korunu může podle situace vyjadřovat uznání i výtku. Která disciplína zkoumá, jak se takový ustálený obrat užívá v různých situacích?",
+    "answers": [
+      "frazeologie",
+      "sémantika"
+    ]
+  },
+  {
+    "id": "dialektologie-01",
+    "section": "Příklad",
+    "question": "V některých obcích lidé říkají brambory, v jiných erteple. Která disciplína zkoumá, kde se jednotlivá pojmenování používají?",
+    "answers": [
+      "dialektologie"
+    ]
+  },
+  {
+    "id": "dialektologie-02",
+    "section": "Příklad",
+    "question": "Výzkumník ve dvou sousedních obcích nahrává výslovnost téhož slova. Která disciplína zjišťuje, zda odlišná výslovnost patří k místnímu nářečí?",
+    "answers": [
+      "dialektologie"
+    ]
+  },
+  {
+    "id": "dialektologie-03",
+    "section": "Příklad",
+    "question": "Badatel porovnává, kde lidé říkají mlýn a kde mlén. Která disciplína zkoumá zeměpisné rozšíření takových hláskových rozdílů?",
+    "answers": [
+      "dialektologie"
+    ]
+  },
+  {
+    "id": "dialektologie-04",
+    "section": "Příklad",
+    "question": "Ve dvou obcích se při skloňování téhož slova užívají různé koncovky. Která disciplína zkoumá, zda tyto tvary patří k odlišným nářečním oblastem?",
+    "answers": [
+      "dialektologie"
+    ]
+  },
+  {
+    "id": "dialektologie-05",
+    "section": "Příklad",
+    "question": "Výzkumnice se ptá starších i mladších obyvatel téže vesnice, jak doma pojmenovávají části zemědělského nářadí. Která disciplína zjišťuje, které místní výrazy se ještě předávají mezi generacemi?",
+    "answers": [
+      "dialektologie"
+    ]
+  },
+  {
+    "id": "dialektologie-06",
+    "section": "Příklad",
+    "question": "Na jazykové mapě badatel vyznačí čáru mezi obcemi, kde převažují dvě různé podoby téhož slova. Která disciplína takto zachycuje hranice nářečních jevů?",
+    "answers": [
+      "dialektologie"
+    ]
+  },
+  {
+    "id": "dialektologie-07",
+    "section": "Příklad",
+    "question": "V jedné obci badatel zaznamená výslovnost obvyklou v jedné oblasti a slovní zásobu typickou pro oblast sousední. Která disciplína zkoumá, jak se na takovém území nářeční znaky prolínají?",
+    "answers": [
+      "dialektologie"
+    ]
+  },
+  {
+    "id": "dialektologie-08",
+    "section": "Příklad",
+    "question": "Badatel chce podle nahrávky odhadnout, ze které části Moravy mluvčí pochází. Porovnává přitom výslovnost, tvary slov i místní výrazy. Která disciplína mu k tomu poskytne údaje?",
+    "answers": [
+      "dialektologie"
+    ]
+  },
+  {
+    "id": "dialektologie-09",
+    "section": "Příklad",
+    "question": "Výzkumnice porovná dnešní nahrávky z jedné vesnice s nahrávkami pořízenými na stejném místě před padesáti lety. Která disciplína zjišťuje, které znaky místního nářečí ustoupily?",
+    "answers": [
+      "dialektologie"
+    ]
+  },
+  {
+    "id": "dialektologie-10",
+    "section": "Příklad",
+    "question": "Na dvou jazykových mapách se hranice rozšíření určité výslovnosti a určitého slovního tvaru na velkém úseku překrývají. Která disciplína zjišťuje, zda tyto společné hranice pomáhají vymezit nářeční oblast?",
+    "answers": [
+      "dialektologie"
+    ]
+  },
+  {
+    "id": "syntax-01",
+    "section": "Příklad",
+    "question": "Ve větě Na chodbě se ozval hlas stojí podmět až za přísudkem. Která disciplína zkoumá, podle čeho se ve větě určuje podmět a jeho vztah k přísudku?",
+    "answers": [
+      "syntax",
+      "skladba"
+    ]
+  },
+  {
+    "id": "syntax-02",
+    "section": "Příklad",
+    "question": "Ve větě Učitel půjčil žákovi atlas závisí na slovese dva předměty. Která disciplína zkoumá, které větné členy na slovese závisejí?",
+    "answers": [
+      "syntax",
+      "skladba"
+    ]
+  },
+  {
+    "id": "syntax-03",
+    "section": "Příklad",
+    "question": "Říkáme pomáhat sestře, ale podpořit sestru. Která disciplína zkoumá, jaký pád předmětu jednotlivá slovesa vyžadují?",
+    "answers": [
+      "syntax",
+      "skladba"
+    ]
+  },
+  {
+    "id": "syntax-04",
+    "section": "Příklad",
+    "question": "Ve větě Petr přišel unavený se slovo unavený vztahuje k Petrovi i k ději vyjádřenému přísudkem. Která disciplína zkoumá tuto dvojí závislost doplňku?",
+    "answers": [
+      "syntax",
+      "skladba"
+    ]
+  },
+  {
+    "id": "syntax-05",
+    "section": "Příklad",
+    "question": "Ve větách Eva přinesla knihu včera a Knihu přinesla Eva včera jsou stejná slova v různém pořadí. Která disciplína zkoumá, jak lze větné členy uspořádat?",
+    "answers": [
+      "syntax",
+      "skladba"
+    ]
+  },
+  {
+    "id": "syntax-06",
+    "section": "Příklad",
+    "question": "V souvětí Zůstali jsme doma, protože pršelo vyjadřuje druhá věta příčinu děje první věty. Která disciplína zkoumá tento vztah mezi hlavní a vedlejší větou?",
+    "answers": [
+      "syntax",
+      "skladba"
+    ]
+  },
+  {
+    "id": "syntax-07",
+    "section": "Příklad",
+    "question": "V souvětí Chtěl odejít, ale vlak ještě nepřijel jsou dvě hlavní věty v odporovacím poměru. Která disciplína zkoumá takové vztahy mezi souřadně spojenými větami?",
+    "answers": [
+      "syntax",
+      "skladba"
+    ]
+  },
+  {
+    "id": "syntax-08",
+    "section": "Příklad",
+    "question": "V souvětí Kniha, kterou jsi mi půjčil, leží na stole rozvíjí vložená věta podstatné jméno kniha. Která disciplína zkoumá, jak se vedlejší věta zapojuje do stavby jiné věty?",
+    "answers": [
+      "syntax",
+      "skladba"
+    ]
+  },
+  {
+    "id": "syntax-09",
+    "section": "Příklad",
+    "question": "Větu Viděl jsem souseda s dalekohledem lze chápat tak, že dalekohled měl soused, nebo že jsem se jím díval já. Která disciplína zkoumá, ke kterému členu věty se může spojení s dalekohledem připojit?",
+    "answers": [
+      "syntax",
+      "skladba"
+    ]
+  },
+  {
+    "id": "syntax-10",
+    "section": "Příklad",
+    "question": "Ve větě Jana čte román a Petr detektivku se ve druhé části neopakuje sloveso čte. Která disciplína zkoumá, kdy lze takový větný člen vypustit?",
+    "answers": [
+      "syntax",
+      "skladba"
+    ]
+  },
+  {
+    "id": "stylistika-01",
+    "section": "Příklad",
+    "question": "Kamarádovi žák napíše Hele, zítra nedorazím, učiteli napíše Dobrý den, omlouvám se, zítra se nemohu dostavit. Která disciplína zkoumá, jak se volba jazykových prostředků mění podle adresáta?",
+    "answers": [
+      "stylistika"
+    ]
+  },
+  {
+    "id": "stylistika-02",
+    "section": "Příklad",
+    "question": "V úředním oznámení stojí Podání bylo zaevidováno. V běžném rozhovoru by úředník řekl Vaši žádost jsme zapsali. Která disciplína vysvětluje, proč se pro úřední sdělení typicky volí neosobní formulace?",
+    "answers": [
+      "stylistika"
+    ]
+  },
+  {
+    "id": "stylistika-03",
+    "section": "Příklad",
+    "question": "Učebnice popíše mlhu jako drobné vodní kapičky rozptýlené ve vzduchu. Povídka ji popíše jako šedou přikrývku nad městem. Která disciplína zkoumá, proč se jazyk odborného výkladu liší od jazyka uměleckého popisu?",
+    "answers": [
+      "stylistika"
+    ]
+  },
+  {
+    "id": "stylistika-04",
+    "section": "Příklad",
+    "question": "Jeden novinový titulek zní Rada schválila nový rozpočet, druhý Radnice dala rozpočtu zelenou. Která disciplína porovnává neutrální a obrazné vyjádření téže zprávy podle účinku na čtenáře?",
+    "answers": [
+      "stylistika",
+      "rétorika",
+      "řečnictví"
+    ]
+  },
+  {
+    "id": "stylistika-05",
+    "section": "Příklad",
+    "question": "V reklamaci žák nahradí větu Ten mobil je nanic větou Zařízení se při nabíjení opakovaně vypíná. Která disciplína posuzuje, proč je věcná formulace pro tento druh dopisu vhodnější?",
+    "answers": [
+      "stylistika"
+    ]
+  },
+  {
+    "id": "stylistika-06",
+    "section": "Příklad",
+    "question": "Lékař v odborné zprávě napíše pacient je afebrilní, v pokynech pro rodiče použije dítě nemá horečku. Která disciplína zkoumá, kdy je vhodné použít odborný termín a kdy běžné vyjádření?",
+    "answers": [
+      "stylistika"
+    ]
+  },
+  {
+    "id": "stylistika-07",
+    "section": "Příklad",
+    "question": "V povídce autor střídá krátké úsečné věty při útěku postavy s dlouhými větami v klidném popisu krajiny. Která disciplína zkoumá, jak délka vět přispívá k účinku vyprávění?",
+    "answers": [
+      "stylistika"
+    ]
+  },
+  {
+    "id": "stylistika-08",
+    "section": "Příklad",
+    "question": "Větu Konečně doma! může autor použít v osobním deníku. V cestovní zprávě napíše Návrat proběhl ve 21 hodin. Která disciplína zkoumá, proč se v různých typech textu liší míra osobního hodnocení?",
+    "answers": [
+      "stylistika"
+    ]
+  },
+  {
+    "id": "stylistika-09",
+    "section": "Příklad",
+    "question": "V návodu stojí Stiskněte tlačítko a vyčkejte, až kontrolka zhasne. V popisu přístroje se píše Kontrolka signalizuje zahřívání. Která disciplína zkoumá, proč jeden text převážně používá pokyny a druhý oznamovací věty?",
+    "answers": [
+      "stylistika"
+    ]
+  },
+  {
+    "id": "stylistika-10",
+    "section": "Příklad",
+    "question": "V povídce postava řekne To je fakt průšvih, zatímco vypravěč tutéž událost označí za vážnou komplikaci. Která disciplína zkoumá, jak volba slov odlišuje jazyk postavy od jazyka vypravěče?",
+    "answers": [
+      "stylistika"
+    ]
+  },
+  {
+    "id": "retorika-01",
+    "section": "Příklad",
+    "question": "Žák obhajuje před školním parlamentem návrh na delší přestávku. Váhá, zda začít nejsilnějším argumentem, nebo si ho nechat na závěr. Která disciplína řeší uspořádání argumentů v přesvědčovacím projevu?",
+    "answers": [
+      "rétorika",
+      "řečnictví"
+    ]
+  },
+  {
+    "id": "retorika-02",
+    "section": "Příklad",
+    "question": "Řečnice zahájí projev otázkou „Kolik z vás už někdy zmeškalo autobus?“, aby posluchače hned zapojila. Která disciplína zkoumá, jak úvod veřejného projevu získává pozornost publika?",
+    "answers": [
+      "rétorika",
+      "řečnictví"
+    ]
+  },
+  {
+    "id": "retorika-03",
+    "section": "Příklad",
+    "question": "Při obhajobě návrhu žák sám vysloví pravděpodobnou námitku spolužáků a hned na ni odpoví. Která disciplína se zabývá tím, jak řečník předjímá a vyvrací námitky?",
+    "answers": [
+      "rétorika",
+      "řečnictví"
+    ]
+  },
+  {
+    "id": "retorika-04",
+    "section": "Příklad",
+    "question": "V projevu o bezpečné cestě do školy uvede řečník počet nehod a potom vypráví příběh žáka, který se na přechodu zranil. Která disciplína zkoumá, jak se při přesvědčování posluchačů doplňují fakta a působení na emoce?",
+    "answers": [
+      "rétorika",
+      "řečnictví"
+    ]
+  },
+  {
+    "id": "retorika-05",
+    "section": "Příklad",
+    "question": "Řečník se před obhajobou návrhu stručně zmíní o své zkušenosti s podobným projektem. Která disciplína zkoumá, jak si řečník buduje důvěryhodnost u posluchačů?",
+    "answers": [
+      "rétorika",
+      "řečnictví"
+    ]
+  },
+  {
+    "id": "retorika-06",
+    "section": "Příklad",
+    "question": "Před vyřčením nejdůležitější věty řečník zpomalí a udělá krátkou pauzu. Která disciplína zkoumá, jak tempo a pauzy pomáhají při přednesu zdůraznit hlavní myšlenku?",
+    "answers": [
+      "rétorika",
+      "řečnictví",
+      "fonetika"
+    ]
+  },
+  {
+    "id": "retorika-07",
+    "section": "Příklad",
+    "question": "Žák při prezentaci celou dobu čte z papíru. Při dalším vystoupení se dívá na posluchače a gestem upozorní na důležitý údaj. Která disciplína zkoumá roli pohledu a gest při veřejném vystoupení?",
+    "answers": [
+      "rétorika",
+      "řečnictví"
+    ]
+  },
+  {
+    "id": "retorika-08",
+    "section": "Příklad",
+    "question": "V projevu zazní Chceme bezpečnou cestu. Chceme bezpečné přechody. Chceme změnu ještě letos. Která disciplína zkoumá, jak opakování na začátku vět posiluje účinek mluveného projevu?",
+    "answers": [
+      "rétorika",
+      "řečnictví",
+      "stylistika"
+    ]
+  },
+  {
+    "id": "retorika-09",
+    "section": "Příklad",
+    "question": "Při debatě se řečník zeptá Kdo z nás by si přál čekat každý den hodinu na spoj? a pokračuje bez čekání na odpověď. Která disciplína zkoumá, jak taková otázka pomáhá získat posluchače pro řečníkovo stanovisko?",
+    "answers": [
+      "rétorika",
+      "řečnictví"
+    ]
+  },
+  {
+    "id": "retorika-10",
+    "section": "Příklad",
+    "question": "Na závěr projevu před školním parlamentem žák požádá přítomné, aby ještě téhož dne hlasovali o jeho návrhu. Která disciplína zkoumá, jak závěrečná výzva vede posluchače ke konkrétnímu jednání?",
+    "answers": [
+      "rétorika",
+      "řečnictví"
+    ]
+  },
+  {
+    "id": "definice-01",
+    "section": "Definice",
+    "question": "Která disciplína zkoumá zvukový systém jazyka a zjišťuje, které rozdíly mezi hláskami slouží k rozlišování významu slov?",
+    "answers": [
+      "fonologie"
+    ]
+  },
+  {
+    "id": "definice-02",
+    "section": "Definice",
+    "question": "Která disciplína se zabývá náležitým tvořením a zněním jednotlivých hlásek?",
+    "answers": [
+      "ortofonie",
+      "ortofónie",
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "definice-03",
+    "section": "Definice",
+    "question": "Která disciplína se zabývá pravidly spisovné výslovnosti hlásek ve spojení, slov i souvislé řeči, včetně přízvuku?",
+    "answers": [
+      "ortoepie"
+    ]
+  },
+  {
+    "id": "definice-04",
+    "section": "Definice",
+    "question": "Která disciplína se zabývá pravidly správného zápisu slov a vět, například psaním velkých písmen nebo interpunkce?",
+    "answers": [
+      "ortografie",
+      "pravopis"
+    ]
+  },
+  {
+    "id": "definice-05",
+    "section": "Definice",
+    "question": "Která disciplína zkoumá, jak člověk zvuky řeči vytváří, jaké mají fyzikální vlastnosti a jak je posluchač vnímá?",
+    "answers": [
+      "fonetika"
+    ]
+  },
+  {
+    "id": "definice-06",
+    "section": "Definice",
+    "question": "Která disciplína se zabývá slovními druhy, tvary slov a jejich mluvnickými kategoriemi, jako jsou pád, číslo, osoba nebo čas?",
+    "answers": [
+      "morfologie",
+      "tvarosloví"
+    ]
+  },
+  {
+    "id": "definice-07",
+    "section": "Definice",
+    "question": "Která disciplína zkoumá, z jakých nejmenších částí nesoucích věcný nebo mluvnický význam se skládá slovo?",
+    "answers": [
+      "morfematika",
+      "morfologie",
+      "tvarosloví"
+    ]
+  },
+  {
+    "id": "definice-08",
+    "section": "Definice",
+    "question": "Která disciplína zkoumá slovní zásobu jazyka jako celek, její členění a proměny, například přibývání nových slov a zastarávání jiných?",
+    "answers": [
+      "lexikologie"
+    ]
+  },
+  {
+    "id": "definice-09",
+    "section": "Definice",
+    "question": "Která disciplína zkoumá vznik, podobu a užívání vlastních jmen osob, míst a dalších jedinečných objektů?",
+    "answers": [
+      "onomastika"
+    ]
+  },
+  {
+    "id": "definice-10",
+    "section": "Definice",
+    "question": "Která disciplína pátrá po původu slov a sleduje, jak se od svého vzniku proměňovala jejich podoba a jejich význam?",
+    "answers": [
+      "etymologie"
+    ]
+  },
+  {
+    "id": "definice-11",
+    "section": "Definice",
+    "question": "Která disciplína zkoumá význam jazykových výrazů a to, jak se z významů slov a jejich spojení vytváří význam celé věty?",
+    "answers": [
+      "sémantika"
+    ]
+  },
+  {
+    "id": "definice-12",
+    "section": "Definice",
+    "question": "Která disciplína zkoumá územní nářečí, jejich charakteristické znaky, zeměpisné rozšíření a vývoj?",
+    "answers": [
+      "dialektologie"
+    ]
+  },
+  {
+    "id": "definice-13",
+    "section": "Definice",
+    "question": "Která disciplína zkoumá ustálená víceslovná spojení, jejich význam, užívání a možné obměny?",
+    "answers": [
+      "frazeologie"
+    ]
+  },
+  {
+    "id": "definice-14",
+    "section": "Definice",
+    "question": "Která disciplína zkoumá, jak se slova spojují ve věty a jaké vztahy vznikají mezi větnými členy i mezi větami v souvětí?",
+    "answers": [
+      "syntax",
+      "skladba"
+    ]
+  },
+  {
+    "id": "definice-15",
+    "section": "Definice",
+    "question": "Která disciplína zkoumá, jak na sebe věty a odstavce navazují a jak společně vytvářejí soudržný a smysluplný text?",
+    "answers": [
+      "textová lingvistika",
+      "lingvistika textu"
+    ]
+  },
+  {
+    "id": "definice-16",
+    "section": "Definice",
+    "question": "Která disciplína zkoumá, jak mluvčí nebo pisatel volí a uspořádává jazykové prostředky podle účelu projevu, adresáta a situace?",
+    "answers": [
+      "stylistika"
+    ]
+  },
+  {
+    "id": "definice-17",
+    "section": "Definice",
+    "question": "Která disciplína se zabývá přípravou a přednesem veřejného projevu a tím, jak řečník argumentací a způsobem přednesu působí na posluchače?",
+    "answers": [
+      "rétorika",
+      "řečnictví"
+    ]
+  }
+];
+const DATA = [...new Set(QUESTIONS.map(q=>q.section))].map(title => ({
+  key:title, title, prompt:"Napiš název disciplíny.",
+  items:QUESTIONS.filter(q=>q.section===title).map(q=>({
+    id:q.id, answers:q.answers, clues:[q.question]
+  }))
+}));
+const TEST_COUNT = 16;
+const QUESTION_TIME = 25;
+let state = {screen:'home', mode:null, section:null, questions:[], index:0, current:null, score:0, wrong:0, streak:0, timer:null, timeLeft:0, locked:false, name:'', clazz:'', cheated:false, startTime:null, finishSent:false};
+const app = document.getElementById('app');
+let audioCtx = null;
+let advanceTimer = null;
+function norm(s){
+  return (s||'').toString().trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[.,;:!?()„“"'`´]/g,' ')
+    .replace(/[–—-]/g,' ').replace(/\s+/g,' ').trim();
+}
+function okAnswer(input,item){
+  const answer = norm(input);
+  return Boolean(answer) && item.answers.some(accepted => norm(accepted) === answer);
+}
+function displayAnswers(item){
+  return item.answers.filter((answer, index, answers) =>
+    answers.findIndex(other => norm(other) === norm(answer)) === index
+  ).join(' / ');
+}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pick(arr,n){return shuffle(arr).slice(0,Math.min(n,arr.length))}
+function allItems(){return DATA.flatMap(sec=>sec.items.map(it=>({...it, section:sec})))}
+function secByKey(k){return DATA.find(s=>s.key===k)}
+function activeProtected(){return ['challenge','test'].includes(state.mode) && state.screen==='question' && !state.finishSent;}
+function unlockAudio(){try{audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume();}catch(e){}}
+function onTap(el,fn){el.addEventListener('click',e=>{unlockAudio(); e.preventDefault(); fn(e);},{passive:false})}
+function setModeClass(mode){document.body.className = mode ? 'mode-'+mode : '';}
+function render(html, mode=state.mode){setModeClass(mode); app.innerHTML=html; document.querySelectorAll('[data-action]').forEach(b=>onTap(b,()=>actions[b.dataset.action](b.dataset)));}
+function esc(s){return (s||'').toString().replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function home(){if(state.mode==='test' && state.screen==='question')return;clearTimer(); state={...state,screen:'home',mode:null,section:null,questions:[],index:0,score:0,wrong:0,streak:0,cheated:false,finishSent:false}; render(`<div class="card"><h1 class="title">Lovci lingvistických disciplín</h1>
+
+${RESULTS_SHEET_URL ? '<button class="secondary results-btn" type="button" onclick="openResults()">📊 Výsledková tabulka</button>' : ''}
+<p class="subtitle">Napiš název lingvistické disciplíny.</p><p class="small" style="text-align:center">Během pokusu zůstaň v této aplikaci. Přepnutí jinam ukončí pokus známkou 6.</p><div class="grid"><button class="btn challengeBtn" data-action="nameChallenge">VÝZVA</button><button class="btn testBtn" data-action="nameTest">TEST</button></div><p class="small" style="text-align:center;margin-top:14px">Databáze: ${DATA.reduce((s,x)=>s+x.items.length,0)} doplňovacích otázek. TEST má 16 otázek. VÝZVA končí po 10 správných odpovědích v řadě. V obou režimech máš na odpověď 25 sekund. Aplikace přejde dál automaticky za 1 sekundu po správné odpovědi a za 3 sekundy po chybě nebo vypršení času. Velká písmena a diakritika se nerozlišují. Zadej celý termín.</p></div>`, null)}
+function nameScreen(mode){
+  const title=mode==='challenge'?'Výzva':'Test';
+  render(`<div class="card ${mode}">
+    <h1 class="title">${title}</h1>
+    <p class="dictionaryNotice">Pro správnou funkci vypněte prediktivní psaní (návrhy slov) na Vaší klávesnici.</p>
+    ${mode==='test'?'<p class="small" style="text-align:center">Během TESTU se nelze vrátit do hlavního menu.</p>':''}
+    <div class="nameBox">
+      <input class="input" id="name" placeholder="Příjmení žáka" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" writingsuggestions="false">
+      <input class="input" id="clazz" placeholder="Třída" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" writingsuggestions="false">
+      <div class="small keyboardWarning" id="keyboardWarning" aria-live="polite"></div>
+      <button class="btn" id="startBtn">ZAČÍT</button>
+      <button class="btn ghost" data-action="home">HLAVNÍ MENU</button>
+    </div>
+  </div>`,mode);
+  const name=document.getElementById('name');
+  const clazz=document.getElementById('clazz');
+  watchKeyboardSuggestions(name);
+  watchKeyboardSuggestions(clazz);
+  onTap(document.getElementById('startBtn'),()=>{
+    state.name=name.value.trim();
+    state.clazz=clazz.value.trim();
+    if(mode==='challenge')startChallenge();else startTest();
+  });
+}
+function startChallenge(){state={...state,mistakes:[],screen:'question',mode:'challenge',section:null,questions:shuffle(allItems()),index:0,score:0,wrong:0,streak:0,locked:false,startTime:Date.now(),cheated:false,finishSent:false};nextQuestion();}
+function startTest(){state={...state,mistakes:[],screen:'question',mode:'test',section:null,questions:pick(allItems(),TEST_COUNT),index:0,score:0,wrong:0,locked:false,startTime:Date.now(),cheated:false,finishSent:false};nextQuestion();}
+function nextQuestion(){clearTimer();state.locked=false;if(state.mode==='challenge' && state.streak>=10){return finish('challengeWin')}if(state.index>=state.questions.length){if(state.mode==='challenge'){const previous=state.current?`${state.current.section.key}|${state.current.id}`:'';const nextBatch=shuffle(allItems());if(previous&&nextBatch.length>1&&`${nextBatch[0].section.key}|${nextBatch[0].id}`===previous){[nextBatch[0],nextBatch[1]]=[nextBatch[1],nextBatch[0]];}state.questions.push(...nextBatch);}else{return finish(state.mode);}}state.current={...state.questions[state.index]};state.screen='question';renderQuestion();startTimer(QUESTION_TIME);}
+
+function shortSectionTitle(title){
+  return title.split(' ').pop().toUpperCase();
+}
+function statusLine(){
+  if(state.mode==='challenge'){
+    return `<span>SÉRIE ${state.streak}/10</span>`;
+  }
+  return `<span>OTÁZKA ${state.index+1}/${state.questions.length}</span><span class="dot">•</span><span class="score">BODY ${state.score}</span>`;
+}
+
+function modeLabel(){return state.mode==='challenge'?'VÝZVA':'TEST'}
+function renderQuestion(){
+  let it=state.current, sec=it.section;
+  let modeCls=state.mode;
+  let timeText = state.timeLeft || '';
+  let clues=it.clues.map(c=>`<div class="clue">${esc(c)}</div>`).join('');
+  render(`<div class="card ${modeCls}">
+    <div class="topbar">
+      <div class="modeSeal ${state.mode}">${modeLabel()}</div>
+      <div class="timeCenter"><span id="time">${timeText}</span><span class="statusMini">${statusLine()}</span></div>
+      <div class="sectionSeal">${shortSectionTitle(sec.title)}</div>
+    </div>
+    <div class="promptType">${sec.prompt}</div>
+    <div class="clueBox"><div class="clues">${clues}</div></div>
+    <div class="answerRow">
+      <input class="input" id="answer" aria-label="Název disciplíny" name="answer-${state.index}-${Math.random().toString(36).slice(2)}" type="text" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" inputmode="text" placeholder="Napiš odpověď...">
+      <button class="btn" id="submitBtn" aria-label="Odeslat odpověď">✓</button>
+    </div>
+    <div class="small keyboardWarning" id="keyboardWarning" aria-live="polite"></div>
+    <div class="feedback" id="feedback"></div>
+    ${state.mode==='test'?'':`<div class="row"><button class="btn ghost" data-action="home">HLAVNÍ MENU</button></div>`}
+  </div>`, state.mode);
+  let inp=document.getElementById('answer');
+  let btn=document.getElementById('submitBtn');
+  const announceKeyboardSuggestion=watchKeyboardSuggestions(inp);
+  enableKeyboardLayout();
+  onTap(btn,submitAnswer);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitAnswer();}});
+  setTimeout(()=>{if(inp.value.trim())announceKeyboardSuggestion();try{inp.focus({preventScroll:true})}catch(e){inp.focus()}},80);
+}
+
+function watchKeyboardSuggestions(field){
+  const warning=document.getElementById('keyboardWarning');
+  const announce=()=>{
+    if(!warning || warning.textContent)return;
+    warning.textContent='Klávesnice zřejmě doplnila nebo upravila text. Vypni v jejím nastavení prediktivní psaní (návrhy slov) i automatické opravy a zkontroluj zadaný text.';
+    warning.style.display='block';
+  };
+  const detect=event=>{
+    const kind=String(event.inputType||'').toLowerCase();
+    if(/replacement|autocorrect|suggestion/.test(kind))announce();
+  };
+  field.addEventListener('beforeinput',detect);
+  field.addEventListener('input',detect);
+  return announce;
+}
+
+function enableKeyboardLayout(){
+  const answer = document.getElementById('answer');
+  if(!answer) return;
+  const setOpen = (open) => {
+    document.body.classList.toggle('keyboardOpen', !!open);
+    if(open){
+      setTimeout(()=>{
+        try{
+          document.querySelector('.answerRow')?.scrollIntoView({block:'nearest', behavior:'smooth'});
+        }catch(e){}
+      }, 180);
+    }
+  };
+  answer.addEventListener('focus', () => setOpen(true));
+  answer.addEventListener('blur', () => setTimeout(()=>setOpen(false), 180));
+}
+
+function recordMistake(value){
+  if(state.mode!=='test') return;
+  const answer=value.trim().replace(/\s+/g,' ') || 'Bez odpovědi';
+  state.mistakes.push(`${answer} (${displayAnswers(state.current)})`);
+}
+function submitAnswer(){
+  if(state.locked)return;
+  let val=document.getElementById('answer')?.value||'';
+  if(!val.trim())return;
+  state.locked=true;
+  clearTimer();
+  let good=okAnswer(val,state.current);
+  let fb=document.getElementById('feedback');
+
+  if(good){
+    state.score++;
+    state.streak++;
+    fb.innerHTML='<span class="ok">SPRÁVNĚ!</span>';
+    const card=document.querySelector('.card');
+    if(card)card.classList.add('mistakeMode');
+    soundCorrect();
+    state.index++;
+    scheduleNext(1000);
+  }else{
+    state.wrong++;
+    recordMistake(val);
+    state.streak=0;
+    let ans=displayAnswers(state.current);
+    const card=document.querySelector('.card');
+    if(card)card.classList.add('mistakeMode');
+    fb.innerHTML=`<span class="bad">CHYBA</span><br><span class="small">Správně:</span><br><span class="correctAnswer">${esc(ans)}</span>`;
+    soundWrong();
+    state.index++;
+    scheduleNext(3000);
+  }
+}
+function startTimer(sec){state.timeLeft=sec;updateTime();state.timer=setInterval(()=>{state.timeLeft--;updateTime();if(state.timeLeft<=0){clearTimer();timeoutAnswer();}},1000)}
+function updateTime(){let el=document.getElementById('time');if(el)el.textContent=state.timeLeft;}
+function clearTimer(){if(state.timer){clearInterval(state.timer);state.timer=null}if(advanceTimer!==null){clearTimeout(advanceTimer);advanceTimer=null}}
+function scheduleNext(delay){
+  if(advanceTimer!==null)clearTimeout(advanceTimer);
+  const current=state.current;
+  advanceTimer=setTimeout(()=>{advanceTimer=null;if(state.screen==='question' && state.current===current && state.locked && !state.cheated)nextQuestion();},delay);
+}
+function timeoutAnswer(){
+  if(state.locked)return;
+  state.locked=true;
+  state.wrong++;
+  recordMistake(document.getElementById('answer')?.value || '');
+  state.streak=0;
+  let fb=document.getElementById('feedback');
+  const card=document.querySelector('.card');
+  if(card)card.classList.add('mistakeMode');
+  if(fb)fb.innerHTML=`<span class="bad">ČAS VYPRŠEL</span><br><span class="small">Správně:</span><br><span class="correctAnswer">${esc(displayAnswers(state.current))}</span>`;
+  soundWrong();
+  state.index++;
+  scheduleNext(3000);
+}
+function grade(score){
+  if(score>=14)return 1;
+  if(score>=12)return 2;
+  if(score>=9)return 3;
+  if(score>=7)return 4;
+  return 5;
+}
+function finish(kind){clearTimer();state.screen='finish';let total=state.mode==='challenge'?state.index:state.questions.length;let znamka = kind==='challengeWin'?1:grade(state.score);if(state.cheated)znamka=6;let title=kind==='challengeWin'?'MÁŠ JEDNIČKU!':'VÝSLEDEK';if(znamka===1)confetti();sendResult(znamka);render(`<div class="card ${state.mode}"><h1 class="title">${title}</h1><div class="result"><b>Příjmení:</b> ${esc(state.name||'—')}<br><b>Třída:</b> ${esc(state.clazz||'—')}<br><b>Režim:</b> ${modeLabel()}<br><b>Body:</b> ${state.score}/${total}<br><b>Známka:</b> ${znamka}</div><div class="row" style="margin-top:18px"><button class="btn" data-action="home">HLAVNÍ MENU</button>${RESULTS_SHEET_URL ? '<button class="btn ghost" type="button" onclick="openResults()">📊 VÝSLEDKOVÁ TABULKA</button>' : ''}</div><p class="small" style="text-align:center">${GAS_WEB_APP_URL ? 'Výsledek se odesílá do tabulky.' : 'Výsledková tabulka zatím není připojena.'}</p></div>`, state.mode)}
+function cheatFinish(reason){if(!activeProtected())return;state.cheated=true;state.locked=true;state.screen='finish';clearTimer();soundCheat();let total=state.questions.length||0;sendResult(6,true);render(`<div class="card cheat"><h1 class="title">PODVOD</h1><div class="result"><b>Pokus byl ukončen.</b><br>Bylo zjištěno opuštění testovacího okna.<br><br><b>Známka:</b> 6</div><div class="row" style="margin-top:18px"><button class="btn" data-action="home">HLAVNÍ MENU</button>${RESULTS_SHEET_URL ? '<button class="btn ghost" type="button" onclick="openResults()">📊 VÝSLEDKOVÁ TABULKA</button>' : ''}</div></div>`, 'test')}
+function sendResult(znamka,urgent=false){
+  if(state.finishSent)return;
+  state.finishSent=true;
+  const payload={
+    timestamp:new Date().toISOString(),
+    prijmeni:state.name,
+    trida:state.clazz,
+    znamka,
+    rezim:state.mode,
+    body:state.score,
+    chyby:state.mode==='test' ? (state.mistakes || []).join('\n') : ''
+  };
+  try{localStorage.setItem('lovciLingvistickychDisciplin_lastResult',JSON.stringify(payload));}catch(e){}
+  if(!GAS_WEB_APP_URL)return;
+  const body=new URLSearchParams(payload);
+  if(urgent && navigator.sendBeacon && navigator.sendBeacon(GAS_WEB_APP_URL,body))return;
+  fetch(GAS_WEB_APP_URL,{method:'POST',mode:'no-cors',body,keepalive:true}).catch(()=>{
+    try{localStorage.setItem('lovciLingvistickychDisciplin_pendingResult',JSON.stringify(payload));}catch(e){}
+  });
+}
+function tone(freq,dur,gain=.08,type='sine',delay=0){try{unlockAudio();if(!audioCtx)return;let t=audioCtx.currentTime+delay;let o=audioCtx.createOscillator();let g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.03);}catch(e){}}
+function soundCorrect(){tone(720,.08,.06,'sine');tone(980,.10,.05,'sine',.07)}
+function soundWrong(){tone(150,.20,.22,'square');tone(110,.23,.20,'sawtooth',.17);tone(80,.22,.18,'square',.34)}
+function soundCheat(){tone(95,.65,.28,'sawtooth');tone(70,.65,.24,'square',.35);tone(95,.65,.28,'sawtooth',.72)}
+function confetti(){let box=document.getElementById('confetti');for(let i=0;i<90;i++){let p=document.createElement('div');p.className='piece';p.style.left=Math.random()*100+'vw';p.style.top='-20px';p.style.animationDelay=Math.random()*0.8+'s';p.style.background=['#ffd36a','#ff6b6b','#74f0a0','#9fd4ff'][i%4];box.appendChild(p);setTimeout(()=>p.remove(),2700)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cheatFinish('přepnutí mimo stránku');});
+window.addEventListener('pagehide',()=>{cheatFinish('opuštění stránky');});
+window.addEventListener('blur',()=>{setTimeout(()=>{if(activeProtected() && document.visibilityState==='visible' && !document.hasFocus()) cheatFinish('ztráta aktivního okna');},650);});
+const actions={home,nameChallenge:()=>nameScreen('challenge'),nameTest:()=>nameScreen('test')};
+home();
+</script>
+</body>
+</html>
